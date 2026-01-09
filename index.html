@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <title>Meu Painel Tech</title>
+    <style>
+        body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; background: #f0f2f5; }
+        .card { background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); text-align: center; }
+        button { background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 1rem; }
+        button:hover { background: #0056b3; }
+        #resultado { margin-top: 20px; color: #28a745; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h1>Dashboard do Rui</h1>
+    <button onclick="chamarPython()">Consultar Status do Servidor</button>
+    <div id="resultado">Clica no botão para ligar ao Python...</div>
+</div>
+
+<script>
+    async function chamarPython() {
+        const elemento = document.getElementById('resultado');
+        elemento.innerText = "A ligar ao servidor...";
+        
+        try {
+            // Aqui é onde a magia acontece: o JS chama o teu servidor local
+            const resposta = await fetch('http://127.0.0.1:8000/');
+            const dados = await response.json();
+            
+            elemento.innerText = dados.status + " - " + dados.message;
+        } catch (erro) {
+            elemento.innerText = "Erro ao ligar ao Python. O servidor está ligado?";
+        }
+    }
+</script>
+
+</body>
+</html>
