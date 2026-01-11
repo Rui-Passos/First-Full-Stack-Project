@@ -1,33 +1,34 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+import subprocess
+import platform
 
-
-# Create application
 app = FastAPI()
 
-# Ajuste de segurança para permitir que a página Web aceda ao Python
+# Configuração de CORS: Permite que o Front-end comunique com o Back-end
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"], # Permite qualquer origem (ideal para estudo)
+    allow_origins=["*"],
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 @app.get("/")
-def root():
-    return {"status": "Engenheiro NOC em transição!", "message": "Sucesso total"}
+def home():
+    return {"status": "Online"}
 
+@app.get("/ping/{host}")
+def run_ping(host: str):
+    """
+    Executa um comando de ping no Sistema Operativo e devolve o status
+    """
+    #Define o parâmetro de contagem: '-c' para Unix (Mac/Linux), '-n' para Windows
+    param = '-c' if platform.system().lower() != 'windows' else '-n'
+    command = ['ping', param, '1', host]
+    
+    # Executa o comando e captura a saída
+    process = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
 
-# Define a route
-@app.get("/")
-def read_route():
-    return {"message": "NOC server active and operational!"}
-
-# Dynamic route that gets a name
-@app.get("/greet/{name}")
-def greet_user(name: str):
-    return {
-        "user: name,"
-        "status": "Online",
-        "quote": f"Hi {name}, this comes from your Python code!"
-    }
+    " Se o código de retorno for 0, o host está activo"
+    status = "ALIVE" if process.returncode == 0 else "DOWN"
+    return {"host": host, "status": status}

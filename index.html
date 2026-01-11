@@ -14,27 +14,46 @@
 <body>
 
 <div class="card">
-    <h1>Dashboard do Rui</h1>
-    <button onclick="chamarPython()">Consultar Status do Servidor</button>
-    <div id="resultado">Clica no botão para ligar ao Python...</div>
+    <h1>NOC Tool: Ping Checker</h1>
+    <input type="text" id="ipInput" placeholder="Ex: google.com ou 8.8.8.8">
+    <br><br>
+    <button onclick="verificarPing()">Verificar Status</button>
+    <div id="resultado">Insira um IP acima.</div>
 </div>
 
 <script>
-    async function chamarPython() {
-        const elemento = document.getElementById('resultado');
-        elemento.innerText = "A ligar ao servidor...";
-        
-        try {
-            // Aqui é onde a magia acontece: o JS chama o teu servidor local
-            const resposta = await fetch('http://127.0.0.1:8000/');
-            const dados = await response.json();
-            
-            elemento.innerText = dados.status + " - " + dados.message;
-        } catch (erro) {
-            elemento.innerText = "Erro ao ligar ao Python. O servidor está ligado?";
-        }
-    }
-</script>
+    async function verificarPing() {
+    const input = document.getElementById('ipInput');
+    const elemento = document.getElementById('resultado');
+    const ip = input.value;
 
-</body>
-</html>
+    if (!ip) {
+        elemento.innerText = "Por favor, escreva um endereço.";
+        return;
+    }
+
+    elemento.innerText = "A testar ligação...";
+    console.log("A tentar ligar a: http://127.0.0.1:8000/ping/" + ip);
+
+    try {
+        // Forçamos o endereço completo para não haver dúvidas
+        const resposta = await fetch(`http://127.0.0.1:8000/ping/${ip}`);
+        
+        if (!resposta.ok) {
+            // Se o Python responder com erro (ex: 404), isto captura
+            const erroTxt = await resposta.text();
+            throw new Error("O Python respondeu com erro: " + erroTxt);
+        }
+
+        const dados = await resposta.json();
+        elemento.innerText = `Host: ${dados.host} | Status: ${dados.status}`;
+        elemento.style.color = dados.status === "ALIVE" ? "green" : "red";
+
+    } catch (erro) {
+        // Se entrar aqui, é porque nem sequer conseguiu "tocar" no Python
+        console.error("Erro detalhado:", erro);
+        elemento.innerText = "Erro: " + erro.message;
+        elemento.style.color = "red";
+    }
+}
+</script>
